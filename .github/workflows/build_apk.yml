@@ -44,16 +44,20 @@ jobs:
             cp -r /tmp/flutter_backup/assets ./assets
           fi
 
-          if [ -f "android/app/build.gradle.kts" ]; then
-            sed -i -E 's/(minSdk(Version)?\s*=\s*)(flutter\.minSdkVersion|[0-9]+)/\123/g' android/app/build.gradle.kts
-            sed -i -E 's/(compileSdk(Version)?\s*=\s*)(flutter\.compileSdkVersion|[0-9]+)/\135/g' android/app/build.gradle.kts
-            sed -i -E 's/(targetSdk(Version)?\s*=\s*)(flutter\.targetSdkVersion|[0-9]+)/\135/g' android/app/build.gradle.kts
-          fi
-          if [ -f "android/app/build.gradle" ]; then
-            sed -i -E 's/(minSdkVersion\s*=?\s*)(flutter\.minSdkVersion|[0-9]+)/\123/g' android/app/build.gradle
-            sed -i -E 's/(compileSdkVersion\s*=?\s*)(flutter\.compileSdkVersion|[0-9]+)/\135/g' android/app/build.gradle
-            sed -i -E 's/(targetSdkVersion\s*=?\s*)(flutter\.targetSdkVersion|[0-9]+)/\135/g' android/app/build.gradle
-          fi
+          python3 - <<'EOF'
+          import pathlib, re
+
+          for path_str in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+              p = pathlib.Path(path_str)
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              text = re.sub(r'(minSdk(?:Version)?\s*(?:=|\s))\s*(?:flutter\.minSdkVersion|\d+)', r'\g<1> 23', text)
+              text = re.sub(r'(compileSdk(?:Version)?\s*(?:=|\s))\s*(?:flutter\.compileSdkVersion|\d+)', r'\g<1> 35', text)
+              text = re.sub(r'(targetSdk(?:Version)?\s*(?:=|\s))\s*(?:flutter\.targetSdkVersion|\d+)', r'\g<1> 35', text)
+              p.write_text(text, encoding="utf-8")
+              print("Updated:", path_str)
+          EOF
 
       - name: Install dependencies
         run: flutter pub get
