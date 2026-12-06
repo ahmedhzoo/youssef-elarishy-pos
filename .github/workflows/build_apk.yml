@@ -44,6 +44,13 @@ jobs:
             cp -r /tmp/flutter_backup/assets ./assets
           fi
 
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i -E 's/(minSdk(Version)?\s*=\s*)(flutter\.minSdkVersion|[0-9]+)/\123/g' android/app/build.gradle.kts
+          fi
+          if [ -f "android/app/build.gradle" ]; then
+            sed -i -E 's/(minSdkVersion\s*=?\s*)(flutter\.minSdkVersion|[0-9]+)/\123/g' android/app/build.gradle
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
