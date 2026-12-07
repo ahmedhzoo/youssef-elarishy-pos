@@ -59,6 +59,12 @@ jobs:
               print("Updated:", path_str)
           EOF
 
+      - name: Reinstall clean Android 35 platform
+        run: |
+          rm -rf "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms/android-35" /usr/local/lib/android/sdk/platforms/android-35
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-35"
+
       - name: Install dependencies
         run: flutter pub get
 
